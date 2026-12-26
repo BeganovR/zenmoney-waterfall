@@ -2123,7 +2123,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aiogram", extras = ["proxy"], specifier = ">=3.20,<4" },
+    { name = "aiogram", extras = ["proxy"], specifier = ">=3.34.0,<4" },
     { name = "alembic", specifier = ">=1.14,<2" },
     { name = "asyncpg", specifier = ">=0.30,<1" },
     { name = "fastapi", specifier = ">=0.115,<1" },

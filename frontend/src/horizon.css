@@ -1,0 +1,58 @@
+.year-open, .scenario-open {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:46px;
+  color:var(--action); font-size:14px; font-weight:620; text-align:left;
+}
+.year-open { background:var(--surface); border-radius:14px; border:1px solid var(--line); padding:10px 14px; margin-top:12px; }
+.scenario-open { border-top:1px solid var(--line); margin-top:4px; }
+.year-open::after, .scenario-open::after {
+  content:''; flex:none; margin-right:4px; width:8px; height:8px; transform:rotate(-45deg);
+  border:solid currentColor; border-width:0 1.8px 1.8px 0;
+}
+.horizon-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:4px 2px 12px; }
+.horizon-body, .month-health { font-size:14px; line-height:1.4; overflow-wrap:anywhere; }
+.horizon-body button, .month-health summary { min-height:44px; }
+.horizon-body small, .month-health small, .horizon-note {
+  display:block; font-size:12.5px; font-weight:450; color:var(--muted); line-height:1.45;
+}
+.horizon-note { margin:8px 0; }
+.horizon-total { display:grid; gap:2px; background:var(--soft); border-radius:14px; padding:12px; font-size:13px; }
+.horizon-total strong { font-size:clamp(20px,5.6vw,25px); font-weight:680; letter-spacing:-.03em; }
+.horizon-line { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:2px 8px; padding:3px 0; }
+.horizon-line strong { margin-left:auto; font-weight:620; }
+.horizon-switch { display:flex; padding:3px; border-radius:13px; background:var(--soft); margin-bottom:10px; }
+.horizon-switch button { flex:1; font-size:13px; font-weight:600; color:var(--muted); border-radius:10px; }
+.horizon-switch button[aria-pressed=true] { color:var(--action); background:var(--surface); box-shadow:var(--shadow); }
+.peak-link { font-size:13px; color:var(--action); width:100%; text-align:left; font-weight:600; }
+.year-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:6px 0 14px; }
+.year-grid button { display:grid; justify-items:center; align-content:center; gap:6px; min-height:48px; background:var(--soft); font-weight:560; border-radius:11px; }
+.year-grid button[aria-pressed=true] { color:var(--action); box-shadow:inset 0 0 0 1.6px var(--action); }
+.year-bar { display:block; height:4px; width:68%; background:var(--line); border-radius:4px; }
+.year-bar i { display:block; height:100%; border-radius:inherit; background:var(--action); }
+.year-detail h3, .month-health h4 { font-size:14px; font-weight:670; margin:6px 0; }
+.year-detail h3::first-letter, .year-grid button::first-letter { text-transform:uppercase; }
+.year-item,.year-rate { display:block; width:100%; padding:10px 0; border-top:1px solid var(--line); text-align:left; }
+.year-edit { display:block; margin-top:4px; font-size:13px; color:var(--action); font-weight:600; }
+.year-detail .primary { display:block; margin:10px 0; width:100%; min-height:46px; font-size:14px; }
+.scenario-entry { display:grid; align-items:end; grid-template-columns:minmax(0,1fr) auto; gap:5px 10px; margin-top:10px; }
+.scenario-entry small { grid-column:1/-1; }
+.scenario-view .field { font-size:13px; font-weight:560; color:var(--ink); }
+.scenario-entry .field { margin:0; }
+.scenario-view :is(input, select) { font-weight:450; }
+.scenario-view input[aria-invalid=true] { border-color:var(--red); }
+.extra-choice { display:flex; align-items:center; gap:10px; min-height:46px; cursor:pointer; font-weight:540; }
+.extra-choice input { flex:none; width:21px; height:21px; accent-color:var(--action); }
+.scenario-comparison, .month-health section { padding:8px 0; border-top:1px solid var(--line); }
+.scenario-month { padding:6px 0; border-bottom:1px solid var(--line); }
+.scenario-view .standalone { width:100%; }
+.month-health summary { font-size:15px; font-weight:650; cursor:pointer; }
+.month-health summary small { margin-top:3px; }
+.month-health .caution { color:var(--amber); }
+.month-health section:last-child { padding-bottom:0; }
+@media (min-height:540px) {
+  .scenario-answer { position:sticky; top:0; z-index:1; box-shadow:0 0 0 4px var(--surface); }
+  .scenario-view { scroll-padding-block:125px 14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .year-detail,.scenario-entry { animation:tab-enter 175ms ease-out; }
+  .year-grid button,.horizon-switch button { transition:background-color .14s, color .14s, box-shadow .14s; }
+}

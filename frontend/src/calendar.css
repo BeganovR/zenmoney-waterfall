@@ -1,0 +1,49 @@
+.timeline-amount, .event-money strong, .cashflow-hero strong, .cashflow-available strong { white-space: nowrap; }
+.cashflow-hero h2 { font-size: 13px; }
+.cashflow-hero h2 span { color: var(--muted); font-weight: 450; }
+.cashflow-hero > strong { display: block; margin-top: 3px; font-size: clamp(22px, 6.5vw, 30px); letter-spacing: -.035em; }
+.cashflow-available { display: grid; gap: 8px; }
+.cashflow-available > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
+.cashflow-available dt, .cashflow-available dd { color: var(--ink); }
+.cashflow-available dd { margin: 0; }
+.cashflow-available small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }
+.cashflow-state { display: grid; gap: 3px; border: 0; border-radius: 10px; padding: 7px 10px; }
+.cashflow-state.positive { color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--surface)); }
+.cashflow-state.negative { color: var(--red); background: color-mix(in srgb, var(--red) 10%, var(--surface)); }
+.cashflow-state p { margin: 0; color: var(--muted); font-weight: 450; }
+.timeline-actions { padding: 10px 13px; margin-bottom: 12px; font-size: 13px; }
+.timeline-actions h2 { margin-bottom: 5px; font-size: 15px; }
+.timeline-actions ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.timeline-action { display: flex; width: 100%; align-items: baseline; gap: 6px; padding: 5px 0; color: var(--action); text-align: left; }
+.timeline-action time { white-space: nowrap; }
+.timeline-action strong { margin-left: auto; }
+.timeline-review { color: var(--ink); }
+.timeline-review strong { color: var(--action); }
+.forecast-help { display: flex; align-items: center; gap: 6px; }
+.forecast-help span { display: inline-grid; place-items: center; width: 17px; height: 17px; border: 1px solid currentColor; border-radius: 50%; font-size: 11px; }
+.forecast-explanation { display: grid; gap: 13px; margin-block: 9px; font-size: 13px; }
+.forecast-explanation dt { font-weight: 650; }
+.forecast-explanation dd { margin-top: 3px; color: var(--muted); }
+.sheet-event-summary { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 9px; padding: 10px 0; margin: 0 0 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.sheet-event-summary dt { color: var(--muted); font-size: 12px; }
+.sheet-event-summary dd { margin-top: 4px; font-weight: 620; }
+.sheet-event-summary small { display: block; color: var(--red); font-size: 11px; }
+.sheet-event-summary .event-status { display: inline-block; padding: 2px 5px; border-radius: 6px; background: color-mix(in srgb, currentColor 9%, var(--surface)); }
+.sheet-description { padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.sheet-description h3 { margin: 0 0 4px; color: var(--ink); font-size: 13px; font-weight: 650; }
+.sheet-description ul { list-style: disc; padding-inline-start: 16px; }
+.sheet-description li + li { margin-top: 4px; }
+.expense-note { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.timeline-list li { position:relative; border:none; }
+.timeline-list li:not(:last-child)::before { content:''; position:absolute; left:10px; top:22px; height:100%; width:2px; background:var(--line); pointer-events:none; }
+.timeline-list li::after { content:''; width:8px; height:8px; border-radius:50%; position:absolute; left:7px; top:19px; background:var(--muted); outline:3px solid var(--surface); pointer-events:none; }
+.timeline-list .event-row { padding-left:23px; gap:6px; }
+.timeline-list [data-kind="income"]::after { background:var(--green); }
+.timeline-list [data-kind="income"] .event-money strong { color:var(--green); }
+.timeline-list [data-paid="true"]:after { background:var(--surface); border:2px solid var(--green); }
+.timeline-list [data-paid="true"] .event-detail strong { color:var(--muted); }
+.timeline-list [data-paid="true"] .event-status::before { content:'✓ '; }
+.timeline-list [data-today="true"] time { font-weight:700; color:var(--action); }
+.timeline-list [data-alert="true"]::after { background:var(--red); }
+.timeline-list [data-alert="true"] time { color:var(--red); }
+@media (max-width:350px) { .timeline-list .event-row { grid-template-columns:42px minmax(0,1fr) max-content; padding-right:8px; } .event-money strong { font-size:13px; } }

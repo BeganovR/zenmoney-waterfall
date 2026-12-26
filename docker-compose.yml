@@ -1,0 +1,128 @@
+name: waterfall-budget
+
+x-image: &image
+  build:
+    context: .
+    target: runtime
+  image: waterfall-budget:local
+
+x-db: &db
+  DATABASE_URL: postgresql+asyncpg://waterfall:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/waterfall
+
+x-mcp: &mcp
+  ZENMONEY_AUTH_DIR: /var/lib/waterfall/auth
+  ZENMONEY_MCP_URL: ${ZENMONEY_MCP_URL:-https://api.zenmoney.app/mcp}
+  ZENMONEY_MCP_BEARER_TOKEN: ${ZENMONEY_MCP_BEARER_TOKEN:-}
+
+x-settings: &settings
+  <<: [*db, *mcp]
+  ZENMONEY_MCP_TRANSPORT: http
+  ZENMONEY_TIMEZONE: ${ZENMONEY_TIMEZONE:-Europe/Moscow}
+  BUDGET_SUBSCRIPTIONS: ${BUDGET_SUBSCRIPTIONS:-}
+  BUDGET_SAVINGS_TARGET_RUB: ${BUDGET_SAVINGS_TARGET_RUB:-20000}
+
+x-telegram: &telegram
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+  TELEGRAM_USER_NAMES: ${TELEGRAM_USER_NAMES:-}
+
+x-ai: &ai
+  LLM_MODE: ${LLM_MODE:-auto}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_READ_TIMEOUT_SECONDS: ${LLM_READ_TIMEOUT_SECONDS:-18}
+
+x-service: &service
+  <<: *image
+  volumes: ["auth:/var/lib/waterfall/auth"]
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: waterfall
+      POSTGRES_DB: waterfall
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: ["database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "waterfall", "-d", "waterfall"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *image
+    environment: *db
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  login:
+    <<: *image
+    profiles: ["cli"]
+    environment:
+      <<: *mcp
+      ZENMONEY_LOGIN_BIND: 0.0.0.0
+    volumes: ["auth:/var/lib/waterfall/auth"]
+    ports: ["127.0.0.1:8765:8765"]
+    command: ["zenmoney-waterfall", "login"]
+
+  app:
+    <<: *service
+    profiles: ["cli"]
+    environment:
+      <<: *settings
+      BUDGET_DAILY_ID: ${BUDGET_DAILY_ID:-}
+      BUDGET_GATEWAY_ID: ${BUDGET_GATEWAY_ID:-}
+      BUDGET_SAVINGS_ID: ${BUDGET_SAVINGS_ID:-}
+      BUDGET_CREDIT_ID: ${BUDGET_CREDIT_ID:-}
+      BUDGET_INCOMES: ${BUDGET_INCOMES:-}
+      BUDGET_SUBSCRIPTIONS_DAY: ${BUDGET_SUBSCRIPTIONS_DAY:-1}
+      BUDGET_ANNUAL_RESERVE_RUB: ${BUDGET_ANNUAL_RESERVE_RUB:-300}
+    entrypoint: ["zenmoney-waterfall"]
+    command: ["--help"]
+
+  api:
+    <<: *service
+    environment:
+      <<: [*settings, *telegram]
+      APP_ENV: production
+      TELEGRAM_INIT_DATA_MAX_AGE_SECONDS: ${TELEGRAM_INIT_DATA_MAX_AGE_SECONDS:-3600}
+    ports: ["127.0.0.1:${API_PORT:-8088}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 4s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  bot:
+    <<: *service
+    environment:
+      <<: [*settings, *telegram, *ai]
+      TELEGRAM_MINI_APP_URL: ${TELEGRAM_MINI_APP_URL:-}
+      TELEGRAM_BOT_PROXY: ${TELEGRAM_BOT_PROXY:-}
+      TELEGRAM_INCOME_GROUP_SECONDS: ${TELEGRAM_INCOME_GROUP_SECONDS:-120}
+      CLEANUP_CONFIRMED_CARDS: ${CLEANUP_CONFIRMED_CARDS:-true}
+      LLM_STT_MODEL: ${LLM_STT_MODEL:-}
+      LLM_STT_BASE_URL: ${LLM_STT_BASE_URL:-}
+    command: ["python", "-m", "app.bot"]
+    restart: on-failure
+
+  worker:
+    <<: *service
+    environment:
+      <<: [*settings, *ai]
+    command: ["python", "-m", "app.worker"]
+    stop_grace_period: 15s
+    restart: unless-stopped
+
+volumes:
+  database:
+  auth:

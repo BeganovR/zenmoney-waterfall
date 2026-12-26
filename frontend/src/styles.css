@@ -363,6 +363,7 @@ details.plan-section button.plan-row { width: 100%; text-align: left; background
 .store-group .plan-row .chart-track { height:4px; }
 .store-group .plan-row .chart-track i { opacity:.67; }
 @media (max-width:355px) {
+  .dock button { font-weight:500; letter-spacing:-.02em; }
   .everyday .daily-tile .tile-amount { font-size:17px; }
   .everyday .daily-tile .plan-name { font-size:12px; }
   .everyday .daily-tile .tile-plan,.everyday .daily-tile .tile-period { font-size:10px; }
